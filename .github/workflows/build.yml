@@ -1,0 +1,36 @@
+name: Build Tactical RMM Agent
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Tactical Agent
+        uses: actions/checkout@v4
+        with:
+          repository: amidaware/rmmagent
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Build ARM64
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
+          go build -ldflags="-s -w" -o rmmagent-linux-arm64
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Tactical Linux Agent
+          files: rmmagent-linux-arm64
